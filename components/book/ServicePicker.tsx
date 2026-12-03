@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { money, type ServiceOption } from "./data";
+import { money, ServiceId, type ServiceOption } from "./data";
 
-type Props = { services: ServiceOption[]; value: string; onChange: (id: string) => void };
+type Props = { services: ServiceOption[]; value: string; onChange: (id: ServiceId) => void };
 
 export default function ServicePicker({ services, value, onChange }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
-  const [canRight, setCanRight] = useState(true);
+  const [canRight, setCanRight] = useState(false);
 
   const update = () => {
     const el = ref.current;
@@ -38,17 +38,19 @@ export default function ServicePicker({ services, value, onChange }: Props) {
 
   return (
     <div className="min-w-0">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="text-xs text-neutral-500 sm:text-sm">Swipe or use the arrows to see all {services.length} services.</p>
-        <div className="flex shrink-0 gap-2">
-          <button type="button" onClick={() => scrollBy(-1)} disabled={!canLeft} aria-label="Scroll services left" className={arrow}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
-          </button>
-          <button type="button" onClick={() => scrollBy(1)} disabled={!canRight} aria-label="Scroll services right" className={arrow}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-          </button>
+      {(canLeft || canRight) && (
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <p className="text-xs text-neutral-500 sm:text-sm">Swipe or use the arrows to see all {services.length} services.</p>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" onClick={() => scrollBy(-1)} disabled={!canLeft} aria-label="Scroll services left" className={arrow}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+            </button>
+            <button type="button" onClick={() => scrollBy(1)} disabled={!canRight} aria-label="Scroll services right" className={arrow}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="relative">
         {canLeft && <div aria-hidden="true" className="pointer-events-none absolute -left-px bottom-3 top-0 z-10 w-8 bg-gradient-to-r from-white to-transparent" />}
@@ -64,10 +66,10 @@ export default function ServicePicker({ services, value, onChange }: Props) {
           {services.map((s) => {
             const on = s.id === value;
             return (
-              <label key={s.id} data-selected={on} className="flex w-[44%] min-w-[9.5rem] max-w-[12rem] shrink-0 cursor-pointer snap-start sm:w-44">
+              <label key={s.id} data-selected={on} className="flex w-[44%] min-w-[9.5rem] max-w-[12rem] shrink-0 cursor-pointer snap-start sm:w-44 md:w-auto md:max-w-none md:flex-1 md:shrink">
                 <input type="radio" name="service" value={s.id} checked={on} onChange={() => onChange(s.id)} className="peer sr-only" />
                 <span className={`flex w-full flex-col overflow-hidden rounded-xl border bg-white transition-shadow peer-focus-visible:ring-2 peer-focus-visible:ring-[#0E7C3A] peer-focus-visible:ring-offset-2 ${on ? "border-[#0E7C3A] ring-2 ring-[#0E7C3A]" : "border-neutral-200 hover:border-[#0E7C3A]"}`}>
-                  <span className="relative block aspect-[4/3] w-full bg-neutral-200">
+                  <span className="relative block h-24 w-full bg-neutral-200 sm:h-28">
                     <Image src={s.image} alt="" fill sizes="192px" className="object-cover" />
                     {on && (
                       <span aria-hidden="true" className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#0E7C3A] text-white">

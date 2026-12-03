@@ -1,66 +1,121 @@
 /**
  * SAMPLE PRICING for the booking calculator: replace with your real rates.
  *
- * How the estimate works:
- *  - each service has a starting price that covers 1 bedroom and 1 bathroom
- *  - every extra bedroom / bathroom adds the per-room rate for that service
- *  - optional extras and a zone (travel) fee are added on top
+ * How the estimate works (no per-cleaner pricing, and the area never adds a charge):
+ *  1. Each service + property type has a STARTING price. It covers the smallest bedroom count for that
+ *     property type plus 1 living room/hall, 1 kitchen and 1 bathroom/toilet.
+ *  2. Every extra bedroom adds the "perExtraBedroom" amount for that service and property type.
+ *  3. (Standard / Deep only) every extra living room, kitchen or bathroom adds a small amount.
+ *  4. Each additional space the customer switches on (staircase, garage...) adds its price.
+ *
+ * Prices you gave:  Standard small 370 (1 bedroom) and 540 (2 bedrooms) | Deep small 450, medium 850, large 1550
+ *                   | Move small 450 (1 bedroom).
+ * Prices I worked out from those (edit them freely): Standard medium 710, large 1300 | Move medium 850, large 1550
+ *                   | the per-extra-bedroom amounts and the extra hall / kitchen / bathroom amounts.
  */
+export type ServiceId = "standard" | "deep" | "move";
+
 export type ServiceOption = {
-  id: string;
+  id: ServiceId;
   name: string;
-  price: number; // starting price
-  perBedroom: number; // added for each bedroom beyond the first
-  perBathroom: number; // added for each bathroom beyond the first
+  price: number; // "from" price shown on the card
   description: string;
   image: string;
-  office?: boolean;
 };
 
 export const SERVICE_OPTIONS: ServiceOption[] = [
-  { id: "standard", name: "Standard Clean", price: 250, perBedroom: 50, perBathroom: 40, description: "Regular upkeep for your home.", image: "/images/services/standard-clean.jpg" },
-  { id: "deep", name: "Deep Clean", price: 450, perBedroom: 90, perBathroom: 70, description: "A top-to-bottom scrub.", image: "/images/services/deep-clean.jpg" },
-  { id: "move", name: "Move-In / Move-Out", price: 600, perBedroom: 120, perBathroom: 90, description: "Spotless before or after a move.", image: "/images/services/move-in-out.jpg" },
-  { id: "office", name: "Office Clean", price: 350, perBedroom: 60, perBathroom: 50, description: "Keep your workspace tidy.", image: "/images/services/office-clean.jpg", office: true },
-  { id: "carpet", name: "Carpet & Upholstery", price: 300, perBedroom: 40, perBathroom: 0, description: "Stain treatment and deep wash.", image: "/images/services/carpet.jpg" },
-  { id: "construction", name: "Post-Construction Clean", price: 900, perBedroom: 150, perBathroom: 100, description: "Dust and debris removal.", image: "/images/services/post-construction.jpg" },
+  { id: "standard", name: "Standard Clean", price: 370, description: "Regular upkeep for your home.", image: "/images/services/standard-clean.jpg" },
+  { id: "deep", name: "Deep Clean", price: 450, description: "A top-to-bottom scrub.", image: "/images/services/deep-clean.jpg" },
+  { id: "move", name: "Move-In / Move-Out", price: 450, description: "Spotless before or after a move.", image: "/images/services/move-in-out.jpg" },
 ];
 
-export const ZONE_FEES: Record<string, number> = {
-  Spintex: 0,
-  Tema: 20,
-  Nungua: 20,
-  Lashibi: 25,
-  Klagon: 30,
-};
+/* ---------------- Property types ---------------- */
+export type PropertyId = "small" | "medium" | "large";
+export type PropertyType = { id: PropertyId; name: string; bedrooms: string; min: number; max: number };
 
-export type Extra = {
-  id: string;
-  label: string;
-  description: string;
-  price: number;
-  group: "area" | "task";
-  icon: string;
-};
+export const PROPERTY_TYPES: PropertyType[] = [
+  { id: "small", name: "Small Home", bedrooms: "1-2 bedrooms", min: 1, max: 2 },
+  { id: "medium", name: "Medium Home", bedrooms: "3 bedrooms", min: 3, max: 3 },
+  { id: "large", name: "Large Home", bedrooms: "4+ bedrooms", min: 4, max: 10 },
+];
+export const propertyById = (id: PropertyId) => PROPERTY_TYPES.find((p) => p.id === id) ?? PROPERTY_TYPES[0];
 
-export const EXTRAS: Extra[] = [
-  // Parts of the home that are not rooms
-  { id: "corridor", label: "Corridors & hallways", description: "Floors, skirting and walls", price: 40, group: "area", icon: "corridor" },
-  { id: "stairs", label: "Staircase", description: "Steps, railings and landings", price: 50, group: "area", icon: "stairs" },
-  { id: "balcony", label: "Balcony, patio or veranda", description: "Sweep, mop and wipe railings", price: 50, group: "area", icon: "balcony" },
-  { id: "garage", label: "Garage or store room", description: "Sweep, dust and tidy", price: 70, group: "area", icon: "garage" },
-  { id: "compound", label: "Compound & outdoor tiles", description: "Sweeping and washing", price: 90, group: "area", icon: "yard" },
-  // Appliances and extra tasks
-  { id: "fridge", label: "Inside fridge", description: "Shelves, drawers and seals", price: 40, group: "task", icon: "fridge" },
-  { id: "oven", label: "Inside oven", description: "Degrease racks and walls", price: 40, group: "task", icon: "oven" },
-  { id: "windows", label: "Interior windows", description: "Glass, frames and sills", price: 60, group: "task", icon: "window" },
-  { id: "cabinets", label: "Inside cabinets", description: "Wipe shelves and doors", price: 50, group: "task", icon: "cabinet" },
-  { id: "fans", label: "Ceiling fans & vents", description: "Dust blades and covers", price: 45, group: "task", icon: "vent" },
-  { id: "upholstery", label: "Sofa & mattress refresh", description: "Vacuum and freshen up", price: 120, group: "task", icon: "sofa" },
-  { id: "laundry", label: "Laundry & ironing", description: "Wash, dry and iron", price: 80, group: "task", icon: "laundry" },
+/* ---------------- Rooms to clean ---------------- */
+export type RoomKey = "bedrooms" | "halls" | "kitchens" | "bathrooms";
+export type Rooms = Record<RoomKey, number>;
+
+export const ROOM_INFO: Record<RoomKey, { label: string; plural: string; hint: string; min: number; max: number }> = {
+  bedrooms: { label: "Bedroom", plural: "Bedrooms", hint: "Rooms where people sleep", min: 1, max: 10 }, // real range depends on the property type
+  halls: { label: "Living Room / Hall", plural: "Living Rooms / Halls", hint: "Sitting rooms and halls", min: 1, max: 5 },
+  kitchens: { label: "Kitchen", plural: "Kitchens", hint: "Cooking and dining areas", min: 1, max: 3 },
+  bathrooms: { label: "Bathroom / Toilet", plural: "Bathrooms / Toilets", hint: "Bathrooms and toilets", min: 1, max: 10 },
+};
+export const ROOM_KEYS: RoomKey[] = ["bedrooms", "halls", "kitchens", "bathrooms"];
+
+/** Allowed count for a room type. Bedrooms depend on the property type; the others start at 1. */
+export function roomRange(key: RoomKey, propertyId: PropertyId) {
+  if (key === "bedrooms") {
+    const p = propertyById(propertyId);
+    return { min: p.min, max: p.max };
+  }
+  return { min: ROOM_INFO[key].min, max: ROOM_INFO[key].max };
+}
+
+export const defaultRooms = (propertyId: PropertyId): Rooms => ({ bedrooms: propertyById(propertyId).min, halls: 1, kitchens: 1, bathrooms: 1 });
+
+/* ---------------- Additional spaces and features ---------------- */
+export const ADDITIONAL_SPACES = [
+  { id: "staircase", label: "Staircase", price: 40 },
+  { id: "garage", label: "Garage", price: 50 },
+  { id: "balcony", label: "Balcony / Veranda", price: 30 },
+  { id: "laundry", label: "Laundry room", price: 30 },
+  { id: "store", label: "Store room", price: 30 },
+  { id: "office", label: "Home Office / Study", price: 40 },
+  { id: "entrance", label: "Entrance / Porch", price: 30 },
+  { id: "compound", label: "Outdoor compound / Yard", price: 60 },
 ];
 
-export const PROPERTY_TYPES = ["Apartment", "House", "Townhouse"];
+/* ---------------- Pricing ---------------- */
+const BEDROOM_PRICING: Record<ServiceId, Record<PropertyId, { start: number; perExtra: number }>> = {
+  standard: { small: { start: 370, perExtra: 170 }, medium: { start: 710, perExtra: 0 }, large: { start: 1300, perExtra: 210 } },
+  deep: { small: { start: 450, perExtra: 200 }, medium: { start: 850, perExtra: 0 }, large: { start: 1550, perExtra: 250 } },
+  move: { small: { start: 450, perExtra: 200 }, medium: { start: 850, perExtra: 0 }, large: { start: 1550, perExtra: 250 } },
+};
+
+/** Added for each living room / kitchen / bathroom beyond the first. (Not used for Move-In / Move-Out.) */
+const EXTRA_ROOM_RATES: Record<"standard" | "deep", Record<"halls" | "kitchens" | "bathrooms", number>> = {
+  standard: { halls: 40, kitchens: 50, bathrooms: 40 },
+  deep: { halls: 60, kitchens: 80, bathrooms: 60 },
+};
+
+export type PriceLine = { label: string; amount: number };
+
+export function calcPrice(input: { service: ServiceOption; propertyId: PropertyId; rooms: Rooms; spaces: string[] }) {
+  const { service, propertyId, rooms, spaces } = input;
+  const property = propertyById(propertyId);
+  const tier = BEDROOM_PRICING[service.id][propertyId];
+  const beds = rooms.bedrooms;
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+  const lines: PriceLine[] = [
+    { label: `${service.name}: ${property.name}, ${plural(beds, "bedroom", "bedrooms")}`, amount: tier.start + Math.max(0, beds - property.min) * tier.perExtra },
+  ];
+
+  if (service.id !== "move") {
+    const rates = EXTRA_ROOM_RATES[service.id];
+    (["halls", "kitchens", "bathrooms"] as const).forEach((k) => {
+      const extra = Math.max(0, rooms[k] - 1);
+      if (extra) lines.push({ label: `Extra ${ROOM_INFO[k].label.toLowerCase()} × ${extra}`, amount: extra * rates[k] });
+    });
+  }
+
+  ADDITIONAL_SPACES.filter((a) => spaces.includes(a.id)).forEach((a) => lines.push({ label: a.label, amount: a.price }));
+
+  return { lines, total: lines.reduce((sum, l) => sum + l.amount, 0) };
+}
+
+/* ---------------- Locations (no extra charge) ---------------- */
+export const ZONE_NAMES = ["Spintex", "Nungua", "Klagon", "Tema", "Lashibi"];
 
 export const TIME_SLOTS = ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM"];
 
@@ -68,23 +123,13 @@ export const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, ""
 
 export const money = (n: number) => `₵ ${n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
 
-export function calcPrice(input: { service: ServiceOption; bedrooms: number; bathrooms: number; zone: string; extras: string[] }) {
-  const { service, bedrooms, bathrooms, zone, extras } = input;
-  const serviceAmount =
-    service.price + Math.max(0, bedrooms - 1) * service.perBedroom + Math.max(0, bathrooms - 1) * service.perBathroom;
-  const chosenExtras = EXTRAS.filter((e) => extras.includes(e.id));
-  const zoneFee = zone ? ZONE_FEES[zone] ?? 0 : 0;
-  const total = serviceAmount + chosenExtras.reduce((sum, e) => sum + e.price, 0) + zoneFee;
-  return { serviceAmount, extras: chosenExtras, zoneFee, total };
-}
-
 export const formatLongDate = (iso: string) =>
   iso
     ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
     : "";
 
 /* ---------------- Availability (sample rules: replace with your real ones) ---------------- */
-export const CLOSED_WEEKDAYS = [0]; // 0 = Sunday
+export const CLOSED_WEEKDAYS: number[] = [];
 export const LEAD_DAYS = 1; // earliest bookable day is tomorrow
 export const MAX_MONTHS_AHEAD = 3; // how many months after this one can be booked
 

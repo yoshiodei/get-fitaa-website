@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { money, type ServiceOption } from "./data";
+import { money, type PriceLine, type ServiceOption } from "./data";
 
 type Props = {
   service: ServiceOption;
@@ -7,10 +7,7 @@ type Props = {
   zone: string;
   dateLabel: string;
   time: string;
-  sizeLabel: string;
-  serviceAmount: number;
-  extras: { id: string; label: string; price: number }[];
-  zoneFee: number;
+  lines: PriceLine[];
   total: number;
 };
 
@@ -20,7 +17,7 @@ const TRUST = [
   { title: "Quality you can count on", text: "Every clean follows our detailed checklist." },
 ];
 
-export default function SummaryCard({ service, details, zone, dateLabel, time, sizeLabel, serviceAmount, extras, zoneFee, total }: Props) {
+export default function SummaryCard({ service, details, zone, dateLabel, time, lines, total }: Props) {
   return (
     <section aria-label="Booking summary" className="rounded-2xl border border-neutral-200 bg-white shadow-sm shadow-black/5">
       <header className="flex items-center gap-3 border-b border-neutral-200 px-5 py-4">
@@ -31,7 +28,6 @@ export default function SummaryCard({ service, details, zone, dateLabel, time, s
       </header>
 
       <div className="p-5">
-        {/* Selected service */}
         <div className="flex gap-4">
           <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-lg bg-neutral-200">
             <Image src={service.image} alt="" fill sizes="80px" className="object-cover" />
@@ -50,15 +46,15 @@ export default function SummaryCard({ service, details, zone, dateLabel, time, s
           </div>
         </div>
 
-        {/* Price estimate */}
         <div className="mt-5 border-t border-neutral-200 pt-5">
           <h3 className="text-sm font-bold text-neutral-900">Price Estimate</h3>
           <dl className="mt-3 space-y-2 text-sm">
-            <div className="flex justify-between gap-3"><dt className="text-neutral-600">Service ({sizeLabel})</dt><dd className="font-semibold text-neutral-900">{money(serviceAmount)}</dd></div>
-            {extras.map((e) => (
-              <div key={e.id} className="flex justify-between gap-3"><dt className="text-neutral-600">{e.label}</dt><dd className="font-semibold text-neutral-900">{money(e.price)}</dd></div>
+            {lines.map((l) => (
+              <div key={l.label} className="flex justify-between gap-3">
+                <dt className="text-neutral-600">{l.label}</dt>
+                <dd className="shrink-0 font-semibold text-neutral-900">{money(l.amount)}</dd>
+              </div>
             ))}
-            <div className="flex justify-between gap-3"><dt className="text-neutral-600">Zone {zone ? `(${zone})` : ""}</dt><dd className="font-semibold text-neutral-900">{zone ? money(zoneFee) : "-"}</dd></div>
           </dl>
 
           <div aria-live="polite" className="mt-4 flex items-center justify-between rounded-lg bg-[#C9F2CE] px-4 py-3">
@@ -69,7 +65,7 @@ export default function SummaryCard({ service, details, zone, dateLabel, time, s
 
         <div className="mt-4 rounded-lg bg-[#E3F4E8] px-4 py-3 text-center">
           <p className="text-sm font-bold text-[#0E7C3A]">No hidden fees!</p>
-          <p className="text-xs text-[#0B3D22]">The price you see is the price you pay.</p>
+          <p className="text-xs text-[#0B3D22]">The price you see is the price you pay. Your area never adds a charge.</p>
         </div>
 
         <ul className="mt-5 space-y-4 border-t border-neutral-200 pt-5">

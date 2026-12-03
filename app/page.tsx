@@ -13,6 +13,7 @@ import Testimonials from '@/components/Testimonials'
 import HowItWorks from '@/components/HowItWorks'
 import Pricing from '@/components/Pricing'
 import Footer from '@/components/Footer'
+import Package from '@/components/Package'
 
 // const sourceImage = 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=85'
 
@@ -35,7 +36,8 @@ export default function Page() {
         <Navbar />
         <SubHero />
         <ServiceAreas />
-        <Services />
+        <Package />
+        {/* <Services /> */}
         <Mission />
         <Testimonials />
         <HowItWorks />

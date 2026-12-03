@@ -1,7 +1,11 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import BookingCard from "./BookingCard";
+import { useNavAuth } from "@/components/auth/useNavAuth";
+
 
 /**
  * Put these three files in your project's /public/images folder
@@ -59,6 +63,8 @@ const TRUST_POINTS: { icon: ReactNode; lines: [string, string] }[] = [
 ];
 
 export default function Hero() {
+  const auth = useNavAuth();
+
   return (
     <section
       className="relative isolate overflow-hidden bg-neutral-100"
@@ -151,7 +157,7 @@ export default function Hero() {
 
           {/* CTAs */}
           <div className="mt-6 flex flex-wrap items-center gap-4 lg:mt-8 pb-6">
-            <Link
+            {!auth.isCleaner && <Link
               href="/book"
               className="inline-flex items-center gap-2 rounded-full bg-[#0E7C3A] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B6430] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C3A] focus-visible:ring-offset-2"
             >
@@ -159,7 +165,7 @@ export default function Hero() {
               <svg color="white" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
-            </Link>
+            </Link>}
 
             <Link
               href="/how-it-works"
@@ -176,9 +182,9 @@ export default function Hero() {
         </div>
 
         {/* Booking card: large screens only */}
-        <div className="hidden w-full lg:block lg:justify-self-end">
+        {!auth.isCleaner && <div className="hidden w-full lg:block lg:justify-self-end">
           <BookingCard />
-        </div>
+        </div>}
       </div>
     </section>
   );

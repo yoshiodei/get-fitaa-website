@@ -1,71 +1,27 @@
-// import { Analytics } from '@vercel/analytics/next'
-// import type { Metadata, Viewport } from 'next'
-// import './globals.css'
+import type { Metadata } from "next";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import { ToastProvider } from "@/components/toast/ToastProvider";
+import "./globals.css";
 
-// export const metadata: Metadata = {
-//   title: 'getFitaa | A Cleaner Home, Made Easy',
-//   description: 'Professional, reliable home and office cleaning made simple with getFitaa.',
-//   generator: 'v0.app',
-//   icons: {
-//     icon: [
-//       {
-//         url: '/icon-light-32x32.png',
-//         media: '(prefers-color-scheme: light)',
-//       },
-//       {
-//         url: '/icon-dark-32x32.png',
-//         media: '(prefers-color-scheme: dark)',
-//       },
-//       {
-//         url: '/icon.svg',
-//         type: 'image/svg+xml',
-//       },
-//     ],
-//     apple: '/apple-icon.png',
-//   },
-// }
+/**
+ * ROOT layout: only the things every page shares (html, body, global CSS).
+ * The navbar, footer and page width live in the route-group layouts:
+ *   app/(main)/layout.tsx    -> full navbar (home, about, faq, ...)
+ *   app/(simple)/layout.tsx  -> simple navbar (book, login, signup, ...)
+ */
+export const metadata: Metadata = {
+  title: "CleanGo | Clean Homes. Brighter Lives.",
+  description: "Book trusted, certified cleaners for your home or office.",
+};
 
-// export const viewport: Viewport = {
-//   colorScheme: 'light dark',
-//   themeColor: [
-//     { media: '(prefers-color-scheme: light)', color: 'white' },
-//     { media: '(prefers-color-scheme: dark)', color: 'black' },
-//   ],
-// }
-
-// export default function RootLayout({
-//   children,
-// }: Readonly<{
-//   children: React.ReactNode
-// }>) {
-//   return (
-//     <html lang="en">
-//       <body className="antialiased">
-//         {children}
-//         {process.env.NODE_ENV === 'production' && <Analytics />}
-//       </body>
-//     </html>
-//   )
-// }
-
-
- 
-   import type { Metadata } from "next";
-  //  import Navbar from "@/components/Navbar";
-   import PageShell from "@/components/PageShell";
-   import "./globals.css";
- 
-   export const metadata: Metadata = { title: "getFitaa" };
- 
-   export default function RootLayout({ children }: { children: React.ReactNode }) {
-     return (
-       <html lang="en">
-         <body className="bg-white antialiased">
-           <PageShell>
-             {/* <Navbar /> */}
-             <main>{children}</main>
-           </PageShell>
-         </body>
-       </html>
-     );
-   }
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body className="bg-white antialiased">
+        <ToastProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </ToastProvider>
+      </body>
+    </html>
+  );
+}

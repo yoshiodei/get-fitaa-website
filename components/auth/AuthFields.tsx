@@ -120,12 +120,12 @@ export function SubmitButton({ loading, children }: { loading: boolean; children
       className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0E7C3A] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B6430] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C3A] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
     >
       {loading && (
-        <svg className="h-4 w-4 animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg className="h-4 w-4 animate-spin text-white motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" opacity="0.3" />
           <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         </svg>
       )}
-      {children}
+      <span className="text-white">{children}</span>
     </button>
   );
 }

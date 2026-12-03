@@ -1,30 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-
-/** Sample reviews: replace with your real client feedback. */
-const REVIEWS = [
-  {
-    name: "Ama Serwaa",
-    text: "getFitaa transformed my apartment in one afternoon. The cleaners arrived on time, were polite, and left every corner spotless. I booked a second visit before they even left.",
-  },
-  {
-    name: "Kwame Mensah",
-    text: "Booking was quick and the price was exactly what I was quoted. No surprises, no hidden fees.",
-  },
-  {
-    name: "Efua Boateng",
-    text: "I used the move-out clean before handing back my flat and got my full deposit back. The team was thorough and professional from start to finish.",
-  },
-  {
-    name: "Kofi Asante",
-    text: "Our office has never looked better. The team works around our schedule and we no longer have to think about cleaning.",
-  },
-  {
-    name: "Naana Owusu",
-    text: "The deep clean was worth every cedi. My kitchen and bathrooms look brand new, and the cleaners were friendly and careful with our things.",
-  },
-];
+import { getPublicReviews, type PublicReview } from "@/lib/firebase/reviews";
 
 const AUTOPLAY_MS = 6000;
 
@@ -36,9 +13,9 @@ function getPerView() {
   return 1;
 }
 
-function Star() {
+function Star({ filled = true }: { filled?: boolean }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="#F5B800" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill={filled ? "#F5B800" : "none"} stroke={filled ? "#F5B800" : "#C9CED6"} strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
       <path d="m12 2.5 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9L12 2.5Z" />
     </svg>
   );
@@ -65,13 +42,25 @@ function LeafWatermark() {
 }
 
 export default function Testimonials() {
+  const [reviews, setReviews] = useState<PublicReview[]>([]);
   const [perView, setPerView] = useState(3);
   const [mounted, setMounted] = useState(false);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
-  const maxIndex = Math.max(0, REVIEWS.length - perView);
+  const maxIndex = Math.max(0, reviews.length - perView);
+
+  // 4 and 5 star reviews from Firebase, highest stars first
+  useEffect(() => {
+    let cancelled = false;
+    getPublicReviews()
+      .then((r) => !cancelled && setReviews(r))
+      .catch((e) => console.error("Could not load reviews:", e));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Track screen size
   useEffect(() => {
@@ -112,6 +101,9 @@ export default function Testimonials() {
     goTo(dx < 0 ? index + 1 : index - 1);
   };
 
+  // No reviews to show yet (or still loading): the section is not shown at all
+  if (reviews.length === 0) return null;
+
   return (
     <section
       id="testimonials"
@@ -142,11 +134,11 @@ export default function Testimonials() {
             style={{ ["--i" as string]: index }}
             className="flex items-stretch transition-transform duration-500 ease-out motion-reduce:transition-none [transform:translateX(calc(var(--i)*-100%))] sm:[transform:translateX(calc(var(--i)*-50%))] lg:[transform:translateX(calc(var(--i)*-33.3333%))]"
           >
-            {REVIEWS.map((r, i) => (
+            {reviews.map((r, i) => (
               <li
-                key={r.name}
+                key={r.id}
                 aria-roledescription="slide"
-                aria-label={`${i + 1} of ${REVIEWS.length}`}
+                aria-label={`${i + 1} of ${reviews.length}`}
                 className="flex w-full flex-none basis-full px-2 sm:basis-1/2 lg:basis-1/3"
               >
                 <figure className="relative flex w-full flex-col overflow-hidden rounded-xl bg-[#D9F7D5] p-6">
@@ -155,9 +147,9 @@ export default function Testimonials() {
                   </blockquote>
 
                   <figcaption className="relative z-10 mt-auto pt-6">
-                    <div className="flex gap-1" role="img" aria-label="5 out of 5 stars">
+                    <div className="flex gap-1" role="img" aria-label={`${r.rating} out of 5 stars`}>
                       {Array.from({ length: 5 }).map((_, s) => (
-                        <Star key={s} />
+                        <Star key={s} filled={s < r.rating} />
                       ))}
                     </div>
                     <p className="mt-4 text-sm font-bold text-[#0E7C3A]">- {r.name}</p>

@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useNavAuth } from "@/components/auth/useNavAuth";
 
 type NavLink = { label: string; href: string };
 
@@ -17,16 +17,31 @@ const NAV_LINKS: NavLink[] = [
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2" aria-label="getFitaa home">
-      <Image 
-        src="/get-fitaa-logo-icon.png" 
-        alt="getFitaa"
-        width={36}
-        height={36}
-      />
+    <Link href="/" className="flex items-center gap-2" aria-label="CleanGo home">
+      {/* Swap this SVG for <Image src="/logo.svg" ... /> once you have the real asset */}
+      <svg
+        width="36"
+        height="36"
+        viewBox="0 0 36 36"
+        fill="none"
+        aria-hidden="true"
+        className="shrink-0"
+      >
+        <path
+          d="M4 17 18 5l14 12v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V17Z"
+          fill="#0E7C3A"
+        />
+        <path
+          d="m11 21 4 4 10-9"
+          stroke="#fff"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
       <span className="flex flex-col leading-none">
         <span className="text-xl font-extrabold tracking-tight text-[#0E7C3A]">
-          <span className="text-[#0B3D22]">get</span>Fitaa
+          Clean<span className="text-[#0B3D22]">Go</span>
         </span>
         <span className="mt-0.5 hidden text-[8px] font-medium text-neutral-500 sm:block">
           Clean Homes, Brighter Lives.
@@ -38,6 +53,7 @@ function Logo() {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const auth = useNavAuth();
   const [open, setOpen] = useState(false);
 
   // Close the mobile menu on route change and when Escape is pressed
@@ -51,7 +67,7 @@ export default function Navbar() {
   const isActive = (href: string) => href === pathname;
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-neutral-100 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
       <nav
         aria-label="Main"
         className="flex h-16 items-center justify-between px-4 sm:px-6 lg:h-[72px] lg:px-10"
@@ -78,17 +94,18 @@ export default function Navbar() {
         {/* Desktop actions */}
         <div className="hidden items-center gap-6 lg:flex">
           <Link
-            href="/login"
-            className="text-xs font-semibold text-neutral-800 transition-colors hover:text-[#0E7C3A]"
+            href={auth.loggedIn ? auth.accountHref : "/login"}
+            className={`text-xs font-semibold text-neutral-800 transition-colors hover:text-[#0E7C3A] ${auth.loading ? "invisible" : ""}`}
           >
-            Login
+            {auth.loggedIn ? "My Profile" : "Login"}
           </Link>
-          <Link
-            href="/book"
-            className="rounded-md bg-[#0E7C3A] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0B6430] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C3A] focus-visible:ring-offset-2"
+          {!auth.isCleaner && <Link
+            href={auth.bookHref}
+            onClick={auth.onBookClick}
+            className="rounded-md bg-[#0E7C3A] px-5 py-2.5 text-xs font-semibold transition-colors hover:bg-[#0B6430] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C3A] focus-visible:ring-offset-2"
           >
             <span className="text-white">Book a Clean</span>
-          </Link>
+          </Link>}
         </div>
 
         {/* Mobile / tablet toggle */}
@@ -135,19 +152,20 @@ export default function Navbar() {
             ))}
             <li className="mt-2 flex items-center gap-4 border-t border-neutral-100 py-4">
               <Link
-                href="/login"
+                href={auth.loggedIn ? auth.accountHref : "/login"}
                 tabIndex={open ? 0 : -1}
-                className="text-sm font-semibold text-neutral-800"
+                className={`text-sm font-semibold text-neutral-800 ${auth.loading ? "invisible" : ""}`}
               >
-                Login
+                {auth.loggedIn ? "My Profile" : "Login"}
               </Link>
-              <Link
-                href="/book"
+              {!auth.isCleaner && <Link
+                href={auth.bookHref}
+                onClick={auth.onBookClick}
                 tabIndex={open ? 0 : -1}
-                className="flex-1 rounded-md bg-[#0E7C3A] px-5 py-3 text-center text-sm font-semibold text-white hover:bg-[#0B6430]"
+                className="flex-1 rounded-md bg-[#0E7C3A] px-5 py-3 text-center text-sm font-semibold hover:bg-[#0B6430]"
               >
                 <span className="text-white">Book a Clean</span>
-              </Link>
+              </Link>}
             </li>
           </ul>
         </div>

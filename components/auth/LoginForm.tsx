@@ -4,15 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { FormAlert, SubmitButton, TextField } from "./AuthFields";
-import { focusFirstError, isEmail } from "../../lib/auth/validation";
+import { friendlyAuthError, homeFor, safeNext, useAuth } from "./AuthProvider";
+import { focusFirstError, isEmail } from "@/lib/auth/validation";
 
 type Errors = Partial<Record<"email" | "password", string>>;
 
 export default function LoginForm() {
   const router = useRouter();
+  const { signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -30,13 +31,12 @@ export default function LoginForm() {
 
     setLoading(true);
     try {
-      // TODO: replace with your real sign-in call, e.g.
-      // const res = await fetch("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password, remember }) });
-      // if (!res.ok) throw new Error("Invalid email or password.");
-      await new Promise((r) => setTimeout(r, 800));
-      router.push("/");
+      const profile = await signIn(email, password, true);
+      // go back to the page they were trying to open, otherwise to their own home page
+      const next = safeNext(new URLSearchParams(window.location.search).get("next"));
+      router.push(next ?? homeFor(profile?.role));
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setFormError(friendlyAuthError(err));
     } finally {
       setLoading(false);
     }
@@ -79,16 +79,6 @@ export default function LoginForm() {
           </Link>
         }
       />
-
-      <label className="flex cursor-pointer items-center gap-2.5 text-sm text-neutral-700">
-        <input
-          type="checkbox"
-          checked={remember}
-          onChange={(e) => setRemember(e.target.checked)}
-          className="h-4 w-4 rounded border-neutral-300 accent-[#0E7C3A]"
-        />
-        Keep me signed in
-      </label>
 
       <SubmitButton loading={loading}>{loading ? "Logging in..." : "Log In"}</SubmitButton>
     </form>

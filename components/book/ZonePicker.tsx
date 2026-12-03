@@ -1,13 +1,13 @@
 "use client";
 
-import { ZONE_FEES, money } from "./data";
+import { ZONE_NAMES } from "./data";
 
 type Props = { value: string; onChange: (zone: string) => void };
 
 export default function ZonePicker({ value, onChange }: Props) {
   return (
     <div role="radiogroup" aria-label="Service location" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {Object.entries(ZONE_FEES).map(([zone, fee]) => {
+      {ZONE_NAMES.map((zone) => {
         const on = zone === value;
         return (
           <label key={zone} className="flex cursor-pointer">
@@ -18,7 +18,7 @@ export default function ZonePicker({ value, onChange }: Props) {
               </span>
               <span className="min-w-0">
                 <span className="block text-sm font-bold text-neutral-900">{zone}</span>
-                <span className="block text-xs text-neutral-600">{fee ? `+${money(fee)} travel` : "No extra charge"}</span>
+                <span className="block text-xs text-neutral-600">No extra charge</span>
               </span>
               {on && (
                 <span aria-hidden="true" className="ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0E7C3A] text-white">

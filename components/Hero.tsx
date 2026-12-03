@@ -1,7 +1,10 @@
+"use client";
+
 import { getImageProps } from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import BookingCard from "./BookingCard";
+import { useNavAuth } from "@/components/auth/useNavAuth";
 
 const svg = {
   width: 28,
@@ -45,6 +48,7 @@ const TRUST_POINTS: { icon: ReactNode; lines: [string, string] }[] = [
 ];
 
 export default function Hero() {
+  const auth = useNavAuth();
   // Art direction: a portrait photo below 1024px, the wide photo from 1024px up.
   // Needs Next.js 14.1+ (getImageProps).
   const common = { alt: "", fill: true, sizes: "100vw", priority: true };
@@ -120,9 +124,9 @@ export default function Hero() {
             ))}
           </ul>
 
-          {/* CTAs */}
+          {/* Booking actions are hidden for cleaners */}
           <div className="mt-6 flex flex-wrap items-center gap-4 lg:mt-8">
-            <Link
+            {!auth.isCleaner && <Link
               href="/book"
               className="inline-flex items-center gap-2 rounded-full bg-[#0E7C3A] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B6430] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C3A] focus-visible:ring-offset-2"
             >
@@ -130,7 +134,7 @@ export default function Hero() {
               <svg color="white" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
-            </Link>
+            </Link>}
 
             <Link
               href="/#how-it-works"
@@ -147,9 +151,9 @@ export default function Hero() {
         </div>
 
         {/* Booking card: desktop only */}
-        <div className="hidden w-full lg:block lg:justify-self-end">
+        {!auth.isCleaner && <div className="hidden w-full lg:block lg:justify-self-end">
           <BookingCard />
-        </div>
+        </div>}
       </div>
     </section>
   );
@@ -163,6 +167,7 @@ export default function Hero() {
 // import Link from "next/link";
 // import type { ReactNode } from "react";
 // import BookingCard from "./BookingCard";
+import { useNavAuth } from "@/components/auth/useNavAuth";
 
 // const svg = {
 //   width: 28,

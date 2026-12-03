@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -19,6 +22,8 @@ const CONTACT = {
 const ADDRESS = "Community 18, Tema, Greater Accra, Ghana";
 
 export default function Footer() {
+  const { profile } = useAuth();
+  const isCleaner = profile?.role === "cleaner";
   return (
     <div className="">
         {/* bg-[#FDFFFB] FBFEF9  */}
@@ -38,14 +43,14 @@ export default function Footer() {
                     Trusted, certified cleaners for homes and offices, with fair prices and easy online
                     booking.
                 </p>
-                <div>
+                {!isCleaner && <div>
                     <Link
                         href="/join"
                         className="inline-block rounded-md bg-[#0E7C3A] px-5 py-2 text-md font-bold text-white transition-colors hover:bg-[#3AB24F]"
                     >
                         <p className="text-white">Join the Team</p>
                     </Link>
-                </div>
+                </div>}
               </div>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 flex-2 gap-y-6 ">
@@ -91,7 +96,7 @@ export default function Footer() {
       <div className="bg-[#F3FAF1]">
         {/* bg-[#F1F8F0] */}
         <div className="flex flex-col gap-3 px-4 py-8 text-sm font-semibold text-neutral-800 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
-          <p className="text-gray-700">© {new Date().getFullYear()} Clean Go. All Rights Reserved</p>
+          <p className="text-gray-700">© {new Date().getFullYear()} getFitaa. All Rights Reserved</p>
           <ul className="flex items-center gap-8">
             <li>
               <Link href="/terms" className="transition-colors hover:text-[#0E7C3A]">

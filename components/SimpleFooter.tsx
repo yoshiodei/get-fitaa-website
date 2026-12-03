@@ -9,7 +9,7 @@ export default function SimpleFooter() {
       <div className="bg-[#F3FAF1]">
         {/* bg-[#F1F8F0] */}
         <div className="flex flex-col gap-3 px-4 py-8 text-sm font-semibold text-neutral-800 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
-          <p className="text-gray-700">© {new Date().getFullYear()} Clean Go. All Rights Reserved</p>
+          <p className="text-gray-700">© {new Date().getFullYear()} getFitaa. All Rights Reserved</p>
           <ul className="flex items-center gap-8">
             <li>
               <Link href="/terms" className="transition-colors hover:text-[#0E7C3A]">

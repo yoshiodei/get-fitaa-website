@@ -5,7 +5,7 @@ import JoinSection from "@/components/join/JoinSection";
 
 export const metadata: Metadata = {
   title: "Join Our Team | getFitaa",
-  description: "Work with getFitaa. See our open positions and apply to join our team of professional cleaners and staff.",
+  description: "Apply to join the getFitaa cleaning crew and track your hiring status from your profile.",
 };
 
 const icon = {
@@ -55,10 +55,10 @@ const BENEFITS: { title: string; text: string; icon: ReactNode }[] = [
 ];
 
 const PROCESS = [
-  { title: "Apply online", text: "Choose a position and send your application." },
+  { title: "Apply online", text: "Sign in and submit your cleaner application." },
   { title: "Quick chat", text: "We call you to learn more about you and answer questions." },
   { title: "Interview or trial", text: "Meet the team and show us your skills." },
-  { title: "Training & start", text: "Complete your onboarding and begin your first jobs." },
+  { title: "Training & start", text: "Complete onboarding and start receiving job invitations." },
 ];
 
 export default function JoinPage() {
@@ -84,12 +84,11 @@ export default function JoinPage() {
           Build a career that makes homes brighter
         </h1>
         <p className="mt-4 max-w-2xl text-base text-white/90 sm:text-lg">
-          Join getFitaa&apos;s team of trusted professionals. Pick an open position, tell us about
-          yourself and start your application today.
+          Join getFitaa&apos;s team of trusted professionals. Tell us a little about yourself and apply to join our cleaning crew.
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
-          <a href="#positions" className="inline-flex items-center justify-center rounded-full bg-white px-8 py-3 text-sm font-bold transition-colors hover:bg-[#D9F7D5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E7C3A]">
-            <span className="text-[#0E7C3A]">View open positions</span>
+          <a href="#apply" className="inline-flex items-center justify-center rounded-full bg-white px-8 py-3 text-sm font-bold transition-colors hover:bg-[#D9F7D5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E7C3A]">
+            <span className="text-[#0E7C3A]">Apply to join the crew</span>
           </a>
           <a href="#apply" className="inline-flex items-center justify-center rounded-full border-2 border-white px-8 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E7C3A]">
             Apply now

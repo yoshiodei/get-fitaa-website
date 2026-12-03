@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { SubmitButton, TextField } from "@/components/auth/AuthFields";
-import { focusFirstError } from "../../lib/auth/validation";
+import { focusFirstError } from "@/lib/auth/validation";
 import { Notice, SectionCard, inputClass } from "./Ui";
 
 type Errors = Partial<Record<"current" | "next" | "confirm", string>>;
@@ -62,6 +63,21 @@ export default function Security() {
         </form>
       </SectionCard>
 
+      <section className="rounded-2xl border border-[#BFE4C9] bg-white p-5 shadow-sm shadow-black/5 sm:p-7" aria-labelledby="join-cleaning-crew-heading">
+        <div className="flex items-start gap-4">
+          <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E3F4E8] text-[#0E7C3A]">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01" /></svg>
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="join-cleaning-crew-heading" className="text-xl font-bold text-neutral-900">Join as a Cleaning Crew</h2>
+            <p className="mt-1 text-sm leading-6 text-neutral-600">Interested in working with getFitaa? Apply to join our professional cleaning team.</p>
+            <Link href="/join" className="mt-4 inline-flex items-center justify-center rounded-lg bg-[#0E7C3A] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B6430] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C3A] focus-visible:ring-offset-2">
+              Go to join page
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <div className="rounded-2xl border border-red-200 bg-red-50/50 p-5 sm:p-7">
         <h2 className="text-xl font-bold text-red-700">Delete account</h2>
         <p className="mt-1 text-sm text-neutral-700">
@@ -78,7 +94,7 @@ export default function Security() {
             disabled={confirmText !== "DELETE" || deleting}
             className="mt-4 inline-flex items-center justify-center rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {deleting ? "Deleting..." : "Delete my account"}
+            <span className="text-white">{deleting ? "Deleting..." : "Delete my account"}</span>
           </button>
         </div>
       </div>

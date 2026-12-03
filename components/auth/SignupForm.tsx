@@ -4,15 +4,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { FormAlert, SubmitButton, TextField } from "./AuthFields";
-import { focusFirstError, isEmail, isGhanaPhone } from "../../lib/auth/validation";
+import { friendlyAuthError, homeFor, safeNext, useAuth } from "./AuthProvider";
+import { focusFirstError, isEmail, isGhanaPhone } from "@/lib/auth/validation";
 
-const FIELDS = ["name", "email", "phone", "password", "confirm", "terms"] as const;
+const FIELDS = ["firstName", "lastName", "email", "phone", "password", "confirm", "terms"] as const;
 type Field = (typeof FIELDS)[number];
 type Errors = Partial<Record<Field, string>>;
 
 export default function SignupForm() {
   const router = useRouter();
-  const [values, setValues] = useState({ name: "", email: "", phone: "", password: "", confirm: "" });
+  const { signUp } = useAuth();
+  const [values, setValues] = useState({ firstName: "", lastName: "", email: "", phone: "", password: "", confirm: "" });
   const [terms, setTerms] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState("");
@@ -29,7 +31,8 @@ export default function SignupForm() {
     setFormError("");
 
     const next: Errors = {};
-    if (values.name.trim().length < 2) next.name = "Enter your full name.";
+    if (!values.firstName.trim()) next.firstName = "Enter your first name.";
+    if (!values.lastName.trim()) next.lastName = "Enter your last name.";
     if (!values.email.trim()) next.email = "Enter your email address.";
     else if (!isEmail(values.email)) next.email = "Enter a valid email address.";
     if (!values.phone.trim()) next.phone = "Enter your phone number.";
@@ -42,13 +45,11 @@ export default function SignupForm() {
 
     setLoading(true);
     try {
-      // TODO: replace with your real sign-up call, e.g.
-      // const res = await fetch("/api/auth/signup", { method: "POST", body: JSON.stringify(values) });
-      // if (!res.ok) throw new Error("We could not create your account.");
-      await new Promise((r) => setTimeout(r, 900));
-      router.push("/");
+      await signUp({ firstName: values.firstName, lastName: values.lastName, email: values.email, phone: values.phone, password: values.password });
+      const next = safeNext(new URLSearchParams(window.location.search).get("next"));
+      router.push(next ?? homeFor("customer"));
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setFormError(friendlyAuthError(err));
     } finally {
       setLoading(false);
     }
@@ -58,8 +59,12 @@ export default function SignupForm() {
     <form onSubmit={onSubmit} noValidate className="space-y-5">
       {formError && <FormAlert>{formError}</FormAlert>}
 
-      <TextField id="name" label="Full name" autoComplete="name" placeholder="Ama Serwaa"
-        value={values.name} onChange={set("name")} error={errors.name} />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <TextField id="firstName" label="First name" autoComplete="given-name" placeholder="Ama"
+          value={values.firstName} onChange={set("firstName")} error={errors.firstName} />
+        <TextField id="lastName" label="Last name" autoComplete="family-name" placeholder="Serwaa"
+          value={values.lastName} onChange={set("lastName")} error={errors.lastName} />
+      </div>
 
       <TextField id="email" label="Email address" type="email" inputMode="email" autoComplete="email"
         placeholder="you@example.com" value={values.email} onChange={set("email")} error={errors.email} />

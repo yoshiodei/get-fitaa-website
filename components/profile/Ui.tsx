@@ -4,7 +4,7 @@ export const primaryBtn =
   "inline-flex items-center justify-center gap-2 rounded-lg bg-[#0E7C3A] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B6430] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C3A] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
 
 export const secondaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-sm font-semibold text-neutral-800 transition-colors hover:border-[#0E7C3A] hover:text-[#0E7C3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C3A] focus-visible:ring-offset-2";
+  "group inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-sm font-semibold text-neutral-800 transition-colors hover:border-[#0E7C3A] hover:text-[#0E7C3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C3A] focus-visible:ring-offset-2";
 
 export const inputClass =
   "block w-full rounded-lg border border-neutral-300 bg-white px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors focus:border-[#0E7C3A] focus:ring-2 focus:ring-[#0E7C3A]/20";
@@ -13,13 +13,15 @@ export function SectionCard({
   title,
   description,
   children,
+  id,
 }: {
   title: string;
   description?: string;
   children: ReactNode;
+  id?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm shadow-black/5 sm:p-7">
+    <div id={id} className="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm shadow-black/5 sm:p-7">
       <h2 className="text-xl font-bold text-neutral-900">{title}</h2>
       {description && <p className="mt-1 text-sm text-neutral-600">{description}</p>}
       <div className="mt-6">{children}</div>

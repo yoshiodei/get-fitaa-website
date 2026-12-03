@@ -8,15 +8,57 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const pad = (n: number) => String(n).padStart(2, "0");
 const toIso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
 
-type Props = { value: string; onSelect: (iso: string) => void; today: string };
+// type Props = { value: string; onSelect: (iso: string) => void; today: string };
 
-export default function AvailabilityCalendar({ value, onSelect, today }: Props) {
-  // `today` is only known in the browser, so show a placeholder until then
-  if (!today) return <div aria-hidden="true" className="h-[24rem] animate-pulse rounded-xl bg-neutral-100" />;
-  return <Calendar value={value} onSelect={onSelect} today={today} />;
+type Props = {
+  value: string;
+  onSelect: (iso: string) => void;
+  today: string;
+  blocks: Record<string, string>;
+  closedDays: number[];
+  openDates?: string[];
+};
+
+export default function AvailabilityCalendar({
+  value,
+  onSelect,
+  today,
+  blocks,
+  closedDays,
+  openDates = [],
+}: Props) {
+  if (!today) {
+    return (
+      <div
+        aria-hidden="true"
+        className="h-[24rem] animate-pulse rounded-xl bg-neutral-100"
+      />
+    );
+  }
+
+  return (
+    <Calendar
+      value={value}
+      onSelect={onSelect}
+      today={today}
+      blocks={blocks ?? {}}
+      closedDays={Array.isArray(closedDays) ? closedDays : []}
+      openDates={Array.isArray(openDates) ? openDates : []}
+    />
+  );
 }
 
-function Calendar({ value, onSelect, today }: Props) {
+function Calendar({
+  value,
+  onSelect,
+  today,
+  blocks,
+  closedDays,
+  openDates = [],
+}: Props) {
+  const safeOpenDates = Array.isArray(openDates) ? openDates : [];
+  const safeBlocks = blocks && typeof blocks === "object" ? blocks : {};
+  const safeClosedDays = Array.isArray(closedDays) ? closedDays : [];
   const ty = Number(today.slice(0, 4));
   const tm = Number(today.slice(5, 7)) - 1;
 
@@ -30,6 +72,19 @@ function Calendar({ value, onSelect, today }: Props) {
   const [pendingFocus, setPendingFocus] = useState<string | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
+  function unavailableReason(iso: string) {
+    if (safeBlocks[iso]) return safeBlocks[iso];
+    if (safeOpenDates.includes(iso)) return dateStatus(iso, today);
+
+    const weekday = new Date(`${iso}T00:00:00Z`).getUTCDay();
+
+    if (safeClosedDays.includes(weekday)) {
+      return "Closed day of the week";
+    }
+
+    return dateStatus(iso, today);
+  }
+
   const year = ty + Math.floor((tm + offset) / 12);
   const month = (tm + offset) % 12;
   const lead = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7; // Monday first
@@ -38,7 +93,10 @@ function Calendar({ value, onSelect, today }: Props) {
 
   // The one day that is reachable with Tab (arrow keys move between days)
   const monthPrefix = `${year}-${pad(month + 1)}`;
-  const firstFree = Array.from({ length: daysInMonth }, (_, i) => toIso(year, month, i + 1)).find((d) => !dateStatus(d, today));
+  const firstFree = Array.from(
+  { length: daysInMonth },
+  (_, i) => toIso(year, month, i + 1),
+  ).find((d) => !unavailableReason(d));
   const tabDate = value.startsWith(monthPrefix) ? value : firstFree ?? toIso(year, month, 1);
 
   useEffect(() => {
@@ -85,7 +143,7 @@ function Calendar({ value, onSelect, today }: Props) {
         {cells.map((day, i) => {
           if (day === null) return <span key={`blank-${i}`} aria-hidden="true" />;
           const iso = toIso(year, month, day);
-          const reason = dateStatus(iso, today);
+          const reason = unavailableReason(iso);
           const selected = iso === value;
           const isToday = iso === today;
 

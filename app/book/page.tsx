@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import RequireAuth from "@/components/auth/RequireAuth";
 import BookingPage from "@/components/book/BookingPage";
 
 export const metadata: Metadata = {
-  title: "Book a Clean | getFitaa",
-  description: "Choose your service, tell us about your space and book a trusted getFitaa cleaner in minutes.",
+  title: "Book a Clean | CleanGo",
+  description: "Choose your service, tell us about your space and book a trusted CleanGo cleaner in minutes.",
 };
 
 export default function BookPage() {
   return (
+    <RequireAuth roles={["customer"]} message="Please log in to book a clean.">
     <>
       {/* ---------- Page header ---------- */}
       <section
@@ -44,5 +46,6 @@ export default function BookPage() {
         </Suspense>
       </section>
     </>
+    </RequireAuth>
   );
 }

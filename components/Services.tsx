@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 /**
  * Put the four photos in /public/images/services/ :
@@ -87,6 +90,8 @@ const SERVICES: Service[] = [
 const formatPrice = (n: number) => `₵ ${n.toLocaleString("en-GH")}`;
 
 export default function Services() {
+  const { profile } = useAuth();
+  const isCleaner = profile?.role === "cleaner";
   return (
     <section
       id="services"
@@ -133,7 +138,7 @@ export default function Services() {
                   </span>
                 </p>
                 
-                <Link
+                {!isCleaner && <Link
                   href={`/book?service=${encodeURIComponent(s.title)}`}
                   className="group inline-flex items-center gap-2 text-base font-bold text-[#0E7C3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C3A] focus-visible:ring-offset-2"
                 >
@@ -152,7 +157,7 @@ export default function Services() {
                   >
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
-                </Link>
+                </Link>}
                 </div>
               </div>
             </article>

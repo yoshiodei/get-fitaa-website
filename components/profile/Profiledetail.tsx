@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useAuth, friendlyAuthError } from "@/components/auth/AuthProvider";
 import { SubmitButton, TextField } from "@/components/auth/AuthFields";
-import { focusFirstError, isEmail, isGhanaPhone } from "../../lib/auth/validation";
-import { USER } from "../../lib/profile/data";
-import { Notice, SectionCard, secondaryBtn } from "./Ui";
-
-type Errors = Partial<Record<"name" | "email" | "phone", string>>;
+import { focusFirstError, isGhanaPhone } from "@/lib/auth/validation";
+import { useToast } from "@/components/toast/ToastProvider";
+import { isLocked, lockedUntil, updateDetails } from "@/lib/firebase/account";
+import LockNotice from "./LockNotice";
+import { SectionCard } from "./Ui";
 
 export function initials(name: string) {
   return name
@@ -17,86 +18,67 @@ export function initials(name: string) {
     .join("");
 }
 
-export default function ProfileDetails({ onNameChange }: { onNameChange: (name: string) => void }) {
-  const [values, setValues] = useState({ name: USER.name, email: USER.email, phone: USER.phone });
+type Errors = Partial<Record<"firstName" | "lastName" | "phone", string>>;
+
+export default function ProfileDetails() {
+  const { profile, refreshProfile } = useAuth();
+  const { showToast } = useToast();
+
+  const [values, setValues] = useState({ firstName: "", lastName: "", phone: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [photo, setPhoto] = useState<string | null>(null);
-  const [photoError, setPhotoError] = useState("");
 
-  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo); }, [photo]);
+  // fill the form from the signed-in person's Firebase profile
+  useEffect(() => {
+    if (profile) setValues({ firstName: profile.firstName, lastName: profile.lastName, phone: profile.phone });
+  }, [profile]);
+
+  // locked for a week after the account was created or the details were last changed
+  const until = lockedUntil(profile?.detailsUpdatedAt ?? profile?.createdAt);
+  const locked = isLocked(until);
 
   const set = (key: keyof typeof values) => (e: { target: { value: string } }) => {
     setValues((v) => ({ ...v, [key]: e.target.value }));
     setErrors((p) => ({ ...p, [key]: undefined }));
-    setSaved(false);
   };
-
-  function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    setPhotoError("");
-    if (!file) return;
-    if (!file.type.startsWith("image/")) return setPhotoError("Please choose an image file.");
-    if (file.size > 2 * 1024 * 1024) return setPhotoError("Image must be smaller than 2 MB.");
-    // TODO: upload the file to your storage and save the returned URL on the user
-    setPhoto(URL.createObjectURL(file));
-  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (locked) return;
     const next: Errors = {};
-    if (values.name.trim().length < 2) next.name = "Enter your full name.";
-    if (!isEmail(values.email)) next.email = "Enter a valid email address.";
+    if (!values.firstName.trim()) next.firstName = "Enter your first name.";
+    if (!values.lastName.trim()) next.lastName = "Enter your last name.";
     if (!isGhanaPhone(values.phone)) next.phone = "Use a valid number, e.g. 024 123 4567 or +233 24 123 4567.";
     setErrors(next);
     if (Object.keys(next).length) return focusFirstError(Object.keys(next));
 
     setSaving(true);
-    // TODO: save to your API, e.g. await fetch("/api/profile", { method: "PATCH", body: JSON.stringify(values) })
-    await new Promise((r) => setTimeout(r, 700));
-    setSaving(false);
-    setSaved(true);
-    onNameChange(values.name.trim());
+    try {
+      await updateDetails(values);
+      await refreshProfile();
+      showToast("Your details have been updated. You can change them again in 7 days.", { type: "success" });
+    } catch (err) {
+      showToast(friendlyAuthError(err), { type: "error" });
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
-    <SectionCard title="Personal details" description="Keep your details up to date so we can reach you about your bookings.">
-      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-        {photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt="Your profile photo" className="h-20 w-20 rounded-full object-cover" />
-        ) : (
-          <span aria-hidden="true" className="flex h-20 w-20 items-center justify-center rounded-full bg-[#0E7C3A] text-2xl font-extrabold text-white">
-            {initials(values.name) || "?"}
-          </span>
-        )}
-        <div>
-          <div className="flex flex-wrap gap-3">
-            <label className={`${secondaryBtn} cursor-pointer focus-within:ring-2 focus-within:ring-[#0E7C3A]`}>
-              Change photo
-              <input type="file" accept="image/*" onChange={onPhoto} className="sr-only" />
-            </label>
-            {photo && (
-              <button type="button" onClick={() => setPhoto(null)} className={secondaryBtn}>
-                Remove
-              </button>
-            )}
-          </div>
-          <p className="mt-2 text-xs text-neutral-500">JPG or PNG, up to 2 MB.</p>
-          {photoError && <p className="mt-1 text-xs font-medium text-red-600">{photoError}</p>}
-        </div>
-      </div>
+    <SectionCard title="Personal details" description="Update your name and phone number.">
+      {locked && until && <div className="mb-5"><LockNotice until={until} what="details" /></div>}
 
-      <form onSubmit={onSubmit} noValidate className="mt-8 space-y-5">
-        {saved && <Notice>Your details have been saved.</Notice>}
-
-        <TextField id="name" label="Full name" autoComplete="name" value={values.name} onChange={set("name")} error={errors.name} />
+      <form onSubmit={onSubmit} noValidate className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
-          <TextField id="email" label="Email address" type="email" inputMode="email" autoComplete="email" value={values.email} onChange={set("email")} error={errors.email} />
+          <TextField id="firstName" label="First name" autoComplete="given-name" value={values.firstName} onChange={set("firstName")} error={errors.firstName} />
+          <TextField id="lastName" label="Last name" autoComplete="family-name" value={values.lastName} onChange={set("lastName")} error={errors.lastName} />
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField id="email" label="Email address" type="email" value={profile?.email ?? ""} onChange={() => {}} hint="Your email is your login and can't be changed here." />
           <TextField id="phone" label="Phone number" type="tel" inputMode="tel" autoComplete="tel" value={values.phone} onChange={set("phone")} error={errors.phone} />
         </div>
 
+        {!locked && <p className="text-xs text-neutral-500">After you save, your details are locked for 7 days.</p>}
         <div className="sm:max-w-[220px]">
           <SubmitButton loading={saving}>{saving ? "Saving..." : "Save changes"}</SubmitButton>
         </div>

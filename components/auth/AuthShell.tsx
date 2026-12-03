@@ -33,7 +33,7 @@ export default function AuthShell({
         <div aria-hidden="true" className="absolute -bottom-24 -left-16 -z-10 h-72 w-72 rounded-full bg-white/5" />
 
         <Link href="/" className="text-3xl font-extrabold tracking-tight">
-          <span className="text-[#7BE08F]">get</span>Fitaa
+          Clean<span className="text-[#7BE08F]">Go</span>
         </Link>
 
         <div>

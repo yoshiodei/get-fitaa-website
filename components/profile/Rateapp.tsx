@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { friendlyAuthError, useAuth } from "@/components/auth/AuthProvider";
+import { useToast } from "@/components/toast/ToastProvider";
+import { getMyReview, saveMyReview } from "@/lib/firebase/account";
 import { Notice, SectionCard, primaryBtn, secondaryBtn, inputClass } from "./Ui";
 
 const LABELS = ["Poor", "Fair", "Good", "Very good", "Excellent"];
@@ -23,6 +26,52 @@ export default function RateApp() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [isNew, setIsNew] = useState(true);
+  const [checking, setChecking] = useState(true);
+  const [reviewStatus, setReviewStatus] = useState("Pending");
+  const { user, profile, loading: authLoading } = useAuth();
+  const { showToast } = useToast();
+  const [saved, setSaved] = useState<{ rating: number; tags: string[]; comment: string } | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  // Load the review this person already left. We wait until Firebase has restored the login after a refresh,
+  // otherwise the check runs too early and the form would wrongly look empty.
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      setChecking(false);
+      return;
+    }
+    let cancelled = false;
+    setChecking(true);
+    setLoadError(false);
+    getMyReview(user.uid)
+      .then((r) => {
+        if (cancelled) return;
+        if (r) {
+          setRating(r.rating);
+          setTags(r.tags);
+          setComment(r.comment);
+          setSaved({ rating: r.rating, tags: r.tags, comment: r.comment });
+          setReviewStatus(r.status);
+          setIsNew(false);
+          setSubmitted(true); // they already reviewed: show their review, not an empty form
+        } else {
+          setIsNew(true);
+        }
+        setChecking(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error("Could not load your review:", err);
+        setLoadError(true);
+        setChecking(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user, reloadKey]);
 
   const shown = hover || rating;
 
@@ -34,10 +83,40 @@ export default function RateApp() {
     if (!rating) return setError("Please choose a star rating before sending.");
     setError("");
     setLoading(true);
-    // TODO: send to your API, e.g. await fetch("/api/feedback", { method: "POST", body: JSON.stringify({ rating, tags, comment }) })
-    await new Promise((r) => setTimeout(r, 800));
-    setLoading(false);
-    setSubmitted(true);
+    try {
+      await saveMyReview({ rating, tags, comment }, profile?.name ?? "", isNew);
+      setIsNew(false);
+      setSaved({ rating, tags, comment });
+      setReviewStatus(rating >= 4 ? "Published" : "Pending"); // 4 and 5 stars are shown on the website
+      setSubmitted(true);
+      showToast(isNew ? "Thank you for your review!" : "Your review has been updated.", { type: "success" });
+    } catch (err) {
+      setError(friendlyAuthError(err));
+      showToast("We could not save your review. Please try again.", { type: "error" });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (checking) {
+    return (
+      <SectionCard title="Rate getFitaa">
+        <p role="status" className="py-8 text-center text-sm text-neutral-500">Loading your review...</p>
+      </SectionCard>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <SectionCard title="Rate getFitaa">
+        <div className="rounded-xl bg-red-50 px-6 py-8 text-center">
+          <p role="alert" className="text-sm font-semibold text-red-700">We could not load your review.</p>
+          <button type="button" onClick={() => setReloadKey((k) => k + 1)} className={`${secondaryBtn} mt-4`}>
+            <span className="text-neutral-800 group-hover:text-[#0E7C3A]">Try again</span>
+          </button>
+        </div>
+      </SectionCard>
+    );
   }
 
   if (submitted) {
@@ -51,8 +130,17 @@ export default function RateApp() {
           <p className="mx-auto mt-2 max-w-sm text-sm text-neutral-700">
             Your rating helps us make getFitaa better for everyone.
           </p>
+          {tags.length > 0 && (
+            <ul className="mt-4 flex flex-wrap justify-center gap-2">
+              {tags.map((t) => <li key={t} className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#0B3D22]">{t}</li>)}
+            </ul>
+          )}
+          {comment.trim() && <p className="mx-auto mt-4 max-w-md break-words rounded-xl bg-white px-4 py-3 text-sm italic text-neutral-700">&ldquo;{comment.trim()}&rdquo;</p>}
+          <p className="mt-4 text-xs font-semibold text-neutral-600">
+            Saved to your account. {reviewStatus === "Published" ? "Your review is shown on our website." : reviewStatus === "Hidden" ? "Our team has hidden this review from the website." : "Thanks for your honest feedback. Our team will read it."}
+          </p>
           <button type="button" onClick={() => setSubmitted(false)} className={`${secondaryBtn} mt-5`}>
-            Edit my rating
+            <span className="text-neutral-800 group-hover:text-[#0E7C3A]">Edit my review</span>
           </button>
         </div>
       </SectionCard>
@@ -60,7 +148,7 @@ export default function RateApp() {
   }
 
   return (
-    <SectionCard title="Rate getFitaa" description="Tell us how we are doing. It only takes a moment.">
+    <SectionCard title="Rate getFitaa" description={isNew ? "Tell us how we are doing. It only takes a moment." : "Update the review you sent us."}>
       <form onSubmit={onSubmit} noValidate className="space-y-6">
         {error && <Notice tone="error">{error}</Notice>}
 
@@ -100,11 +188,11 @@ export default function RateApp() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => toggleTag(t)}
-                  className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C3A] focus-visible:ring-offset-2 ${
+                  className={`group rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C3A] focus-visible:ring-offset-2 ${
                     on ? "border-[#0E7C3A] bg-[#0E7C3A] text-white" : "border-neutral-300 bg-white text-neutral-700 hover:border-[#0E7C3A]"
                   }`}
                 >
-                  {t}
+                  <span className={on ? "text-white" : "text-neutral-700"}>{t}</span>
                 </button>
               );
             })}
@@ -127,9 +215,27 @@ export default function RateApp() {
           <p className="mt-1 text-right text-xs text-neutral-500">{comment.length}/{MAX}</p>
         </div>
 
-        <button type="submit" disabled={loading} className={primaryBtn}>
-          {loading ? "Sending..." : "Submit rating"}
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button type="submit" disabled={loading} className={primaryBtn}>
+            <span className="text-white">{loading ? "Saving..." : isNew ? "Submit rating" : "Update review"}</span>
+          </button>
+          {!isNew && saved && (
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                setRating(saved.rating);
+                setTags(saved.tags);
+                setComment(saved.comment);
+                setError("");
+                setSubmitted(true);
+              }}
+              className={secondaryBtn}
+            >
+              <span className="text-neutral-800 group-hover:text-[#0E7C3A]">Cancel</span>
+            </button>
+          )}
+        </div>
       </form>
     </SectionCard>
   );

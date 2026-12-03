@@ -42,7 +42,7 @@ export default function Notifications() {
       </div>
 
       <button type="button" onClick={save} disabled={saving} className={`${primaryBtn} mt-6`}>
-        {saving ? "Saving..." : "Save preferences"}
+        <span className="text-white">{saving ? "Saving..." : "Save preferences"}</span>
       </button>
     </SectionCard>
   );
