@@ -5,7 +5,7 @@ import { useState } from "react";
 
 type VideoPlayerProps = {
   title: string;
-  /** Self-hosted video, e.g. "/videos/how-it-works.mp4" (put the file in /public/videos) */
+  /** Self-hosted video, e.g. "/videos/how-it-works.mp4" (put the file in /public/videos) */ 
   src?: string;
   /** Or a YouTube video id, e.g. "dQw4w9WgXcQ" (the part after ?v= in the link) */ 
   youtubeId?: string;
