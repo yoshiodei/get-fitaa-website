@@ -128,7 +128,18 @@ export default function Jobs() {
       if (!booking) return null;
       const invite = isInvite ? item : null;
       return <li key={isInvite ? invite!.id : booking.id} className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-bold text-neutral-900">{booking.serviceName}</h3><p className="mt-1 text-sm text-neutral-600">{formatDate(booking.date)} at {booking.time} · {booking.zone}</p><p className="text-sm text-neutral-600">{booking.propertyName} · {booking.customerName}</p><p className="mt-1 text-sm text-neutral-600">{booking.address}</p></div><div className="text-right"><p className="text-xs text-neutral-500">Your estimated share</p><p className="text-lg font-extrabold text-[#0E7C3A]">{money(booking.total / Math.max(1, booking.cleaners.length || 1))}</p></div></div>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="font-bold text-neutral-900">{booking.serviceName}</h3>
+            <p className="mt-1 text-sm text-neutral-600">{formatDate(booking.date)} at {booking.time} · {booking.zone}</p>
+            <p className="text-sm text-neutral-600">{booking.propertyName} · {booking.customerName}</p>
+            <p className="mt-1 text-sm text-neutral-600">{booking.address}</p>
+          </div>
+          <div className="text-right">
+            {/* <p className="text-xs text-neutral-500">Your estimated share</p>
+            <p className="text-lg font-extrabold text-[#0E7C3A]">{money(booking.total / Math.max(1, booking.cleaners.length || 1))}</p> */}
+          </div>
+        </div>
         {booking.notes && <p className="mt-3 rounded-lg bg-[#F7FCF7] px-3 py-2 text-sm text-neutral-700"><strong>Customer note:</strong> {booking.notes}</p>}
         {tab === "awaiting" && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-3 text-sm font-semibold text-amber-800">Invitation accepted. This is not a confirmed job yet. The job card and work instructions will become available after the admin confirms the team.</p>}
         {tab === "upcoming" && <div className="mt-3 rounded-lg bg-[#F7FCF7] px-3 py-3 text-sm text-neutral-700"><p className="font-bold text-[#0E7C3A]">Confirmed job</p>{booking.supervisorId === user?.uid ? <p className="mt-1">You are the team supervisor. Open the Next clean card above to coordinate the team and submit proof of clean.</p> : <p className="mt-1">Your job is confirmed. Follow the supervisor's instructions and coordinate with your team.</p>}</div>}

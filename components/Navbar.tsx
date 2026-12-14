@@ -19,7 +19,7 @@ function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2" aria-label="CleanGo home">
       {/* Swap this SVG for <Image src="/logo.svg" ... /> once you have the real asset */}
-      <svg
+      {/* <svg
         width="36"
         height="36"
         viewBox="0 0 36 36"
@@ -46,7 +46,8 @@ function Logo() {
         <span className="mt-0.5 hidden text-[8px] font-medium text-neutral-500 sm:block">
           Clean Homes, Brighter Lives.
         </span>
-      </span>
+      </span> */}
+      <img src="/images/get-fitaa-logo.png" alt="get-fitaa logo" className="h-9 w-auto" />
     </Link>
   );
 }

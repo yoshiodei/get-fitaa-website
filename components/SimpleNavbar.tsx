@@ -11,7 +11,7 @@ function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2" aria-label="CleanGo home">
       {/* Swap this SVG for <Image src="/logo.svg" ... /> once you have the real asset */}
-      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true" className="shrink-0">
+      {/* <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true" className="shrink-0">
         <path d="M4 17 18 5l14 12v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V17Z" fill="#0E7C3A" />
         <path d="m11 21 4 4 10-9" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
@@ -22,7 +22,8 @@ function Logo() {
         <span className="mt-0.5 hidden text-[8px] font-medium text-neutral-500 sm:block">
           Clean Homes, Brighter Lives.
         </span>
-      </span>
+      </span> */}
+      <img src="/images/get-fitaa-logo.png" alt="get-fitaa logo" className="h-9 w-auto" />
     </Link>
   );
 }
